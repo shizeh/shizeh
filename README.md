@@ -7,7 +7,7 @@
 </div>
 À propos
 
-Je suis Baptiste Shizeh (shizeh), développeur français autodidacte. Je crée des bots Discord, des sites web, des jeux Roblox, j'ai développé la série de jeux zen Ninepetal (Sudoku, Mahjong, Puzzle) disponible et le logiciel Trame, disponible sur le Windows Store. J'apprends en construisant, et je partage ce que j'apprends.
+Je suis Baptiste Shizeh (shizeh), développeur français autodidacte. Je crée des bots Discord, des sites web, des jeux Roblox, j'ai développé la série de jeux zen Ninepetal (Sudoku, Mahjong, Puzzle) et le logiciel Trame, disponible sur le Windows Store. J'apprends en construisant, et je partage ce que j'apprends.
 
 📖 En ce moment : Trame, une application Windows pour écrire un livre et le mettre en page pour l'impression.
 🤖 Bots et outils pour Discord, tutoriels pour débutants.
