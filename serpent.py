@@ -176,8 +176,7 @@ def dessin(jours, t):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">
 <title>Un serpent mange les contributions GitHub de {UTILISATEUR}, qui forment le mot SHIZEH</title>
 <style>.c{{animation:{duree:.2f}s ease-out infinite}}
-{"".join(css)}
-@media(prefers-reduced-motion:reduce){{.c{{animation:none!important}}#s{{display:none}}}}</style>
+{"".join(css)}</style>
 <defs><path id="p" d="{d}"/></defs>
 <path fill="{t["vide"]}" stroke="{t["vide"]}" stroke-linejoin="round" d="{"".join(fond)}"/>
 {"".join(mot)}
