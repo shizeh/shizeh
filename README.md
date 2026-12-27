@@ -18,46 +18,6 @@ Je suis Baptiste Shizeh (shizeh), développeur français autodidacte. Je crée d
 
 <p align="center"> <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=js,ts,react,html,css,lua,rust,discordjs,nodejs,git,vscode,vercel&theme=dark&perline=12" alt="Technologies utilisées par Baptiste Shizeh : JavaScript, TypeScript, React, HTML, CSS, Lua, Rust, discord.js, Node.js, Git, VS Code, Vercel" /></a> </p>
 
-## Projets
-
-<table> <tr> <td width="50%" valign="top">
-
-### 📖 Trame
-
-Écrire un livre sur de vraies pages, puis obtenir un PDF prêt pour l'imprimeur (BoD, Amazon KDP). Mise en page automatique, typographie française, carnet de l'auteur.
-
-Tauri Rust React TypeScript Typst
-
-</td> <td width="50%" valign="top">
-
-### 🎨 discord-widgets
-
-Un tutoriel pas-à-pas pour créer un widget Discord personnalisé, pensé pour les débutants. 🇫🇷 🇬🇧
-
-HTML CSS JavaScript
-
-<a href="https://github.com/shizeh/discord-widgets/stargazers"><img src="https://img.shields.io/github/stars/shizeh/discord-widgets?style=flat-square&label=%E2%98%85&color=9B5DE5&labelColor=1a1b27" alt="Étoiles de discord-widgets" /></a>
-
-</td> </tr> <tr> <td width="50%" valign="top">
-
-### 🗂️ discord-quests-database
-
-La base de données des Discord Quests, tenue à jour.
-
-JavaScript JSON
-
-<a href="https://github.com/shizeh/discord-quests-database/stargazers"><img src="https://img.shields.io/github/stars/shizeh/discord-quests-database?style=flat-square&label=%E2%98%85&color=9B5DE5&labelColor=1a1b27" alt="Étoiles de discord-quests-database" /></a>
-
-</td> <td width="50%" valign="top">
-
-### ➕ Et la suite…
-
-D'autres projets sont en cours. Suivez-moi pour les voir arriver.
-
-<a href="https://github.com/shizeh?tab=repositories"><img src="https://img.shields.io/badge/tous%20mes%20projets-1a1b27?style=flat-square&logo=github&logoColor=white" alt="Tous les projets de Baptiste Shizeh" /></a>
-
-</td> </tr> </table>
-
 ## En direct
 
 [![Statut Discord de Baptiste Shizeh](https://lanyard.cnrad.dev/api/571434138750418955?bg=1a1b27&showDisplayName=true)](https://discord.com/users/571434138750418955)<br/>
