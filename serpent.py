@@ -107,10 +107,11 @@ def centre(c):
 
 
 def trace(cases):
-    """Tracé aux virages arrondis, avec la distance parcourue à chaque case."""
+    """Points du trajet (x, y, angle, distance), virages arrondis, et distance à chaque case."""
     r = PAS / 2
     x, y = centre(cases[0])
-    d, dist, total = [f"M{x:g} {y:g}"], [0], 0
+    angle = math.degrees(math.atan2(cases[1][1] - cases[0][1], cases[1][0] - cases[0][0]))
+    points, dist, total = [(x, y, angle, 0)], [0], 0
     for a, b, c in zip(cases, cases[1:], cases[2:]):
         u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
         x, y = centre(b)
@@ -119,19 +120,26 @@ def trace(cases):
             dist.append(total)
             continue
         arc = math.pi * r / 2
-        dist.append(total + PAS - r + arc / 2)
+        debut = total + PAS - r
+        dist.append(debut + arc / 2)
+        sens = u[0] * v[1] - u[1] * v[0]
+        ox, oy = x + (v[0] - u[0]) * r, y + (v[1] - u[1]) * r
+        for k in range(5):
+            f = math.pi / 2 * k / 4
+            points.append((ox - v[0] * r * math.cos(f) + u[0] * r * math.sin(f),
+                           oy - v[1] * r * math.cos(f) + u[1] * r * math.sin(f),
+                           angle + sens * 90 * k / 4, debut + arc * k / 4))
+        angle += sens * 90
         total += PAS - 2 * r + arc
-        sens = int(u[0] * v[1] - u[1] * v[0] > 0)
-        d.append(f"L{x - u[0] * r:g} {y - u[1] * r:g}A{r:g} {r:g} 0 0 {sens} {x + v[0] * r:g} {y + v[1] * r:g}")
     x, y = centre(cases[-1])
-    d.append(f"L{x:g} {y:g}")
-    return "".join(d), dist, total + PAS
+    points.append((x, y, angle, total + PAS))
+    return points, dist, total + PAS
 
 
 def dessin(jours, t):
     w, h = 2 * MARGE + LARGEUR * PAS, 2 * MARGE + 7 * PAS
     cases = parcours(jours, LARGEUR)
-    d, dist, longueur = trace(cases)
+    points, dist, longueur = trace(cases)
     vitesse = PAS / SECONDES_PAR_CASE
     marche = longueur / vitesse
     ecart = PAS * 0.3 / vitesse
@@ -156,16 +164,24 @@ def dessin(jours, t):
         mot.append(f'<g transform="translate({x:g} {y:g})"><rect id="k{i}" class="c" x="-6" y="-6" '
                    f'width="12" height="12" rx="2.5" fill="{t["cases"][n - 1]}"/></g>')
 
+    # trajet commun à toute la bête : chaque segment le suit avec un léger retard
+    etapes = "".join(
+        f"{100 * (LECTURE + s / vitesse) / duree:.3f}%{{transform:translate({x:.1f}px,{y:.1f}px) rotate({a:g}deg)}}"
+        for x, y, a, s in points)
+    x0, y0, a0, _ = points[0]
+    x1, y1, a1, _ = points[-1]
+    css.append(f"@keyframes t{{0%{{transform:translate({x0:g}px,{y0:g}px) rotate({a0:g}deg)}}{etapes}"
+               f"100%{{transform:translate({x1:g}px,{y1:g}px) rotate({a1:g}deg)}}}}")
+
     def suit(forme, i):
-        debut = LECTURE + i * ecart
         # le serpent entre petit, puis gagne un segment au fil des cases mangées
         pousse = max(0, (i - 6) / (SEGMENTS - 6)) * marche * 0.8
-        grandit = "" if not pousse else (
-            f'<animate attributeName="opacity" dur="{duree:.2f}s" repeatCount="indefinite" '
-            f'calcMode="discrete" values="0;1" keyTimes="0;{(debut + pousse) / duree:.5f}"/>')
-        return (f'<g>{forme}{grandit}<animateMotion dur="{duree:.2f}s" repeatCount="indefinite" rotate="auto" '
-                f'calcMode="linear" keyTimes="0;{debut / duree:.5f};{(debut + marche) / duree:.5f};1" '
-                f'keyPoints="0;0;1;1"><mpath href="#p"/></animateMotion></g>')
+        if pousse:
+            p = 100 * (LECTURE + pousse) / duree
+            css.append(f"@keyframes g{i}{{0%,{p:.2f}%{{opacity:0}}{p + 0.01:.2f}%,100%{{opacity:1}}}}"
+                       f"#g{i}{{animation:g{i} {duree:.2f}s linear {i * ecart:.3f}s infinite both}}")
+            forme = f'<g id="g{i}">{forme}</g>'
+        return f'<g class="s" style="animation-delay:{i * ecart:.3f}s">{forme}</g>'
 
     corps = "".join(
         suit(f'<circle r="{6 - 3.4 * (i / SEGMENTS) ** 2:.2f}" fill="{t["corps"]}"/>', i)
@@ -173,14 +189,14 @@ def dessin(jours, t):
     tete = (f'<path d="M8 0h5l2.5-1.8M13 0l2.5 1.8" stroke="{t["langue"]}" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
             f'<ellipse cx="1.5" rx="8" ry="6.8" fill="{t["tete"]}"/>'
             f'<g fill="{t["oeil"]}"><circle cx="4" cy="-3" r="1.5"/><circle cx="4" cy="3" r="1.5"/></g>')
+    serpent = corps + suit(tete, 0)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">
 <title>Un serpent mange les contributions GitHub de {UTILISATEUR}, qui forment le mot SHIZEH</title>
-<style>.c{{animation:{duree:.2f}s ease-out infinite}}
+<style>.c{{animation:{duree:.2f}s ease-out infinite}}.s{{animation:t {duree:.2f}s linear infinite both}}
 {"".join(css)}</style>
-<defs><path id="p" d="{d}"/></defs>
 <path fill="{t["vide"]}" stroke="{t["vide"]}" stroke-linejoin="round" d="{"".join(fond)}"/>
 {"".join(mot)}
-<g id="s">{corps}{suit(tete, 0)}</g>
+{serpent}
 </svg>
 """
 
