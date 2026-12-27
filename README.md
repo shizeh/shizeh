@@ -61,7 +61,6 @@ D'autres projets sont en cours. Suivez-moi pour les voir arriver.
 ## En direct
 
 [![Statut Discord de Baptiste Shizeh](https://lanyard.cnrad.dev/api/571434138750418955?bg=1a1b27&showDisplayName=true)](https://discord.com/users/571434138750418955)<br/>
-![Statistiques GitHub de shizeh](https://raw.githubusercontent.com/shizeh/shizeh/main/github-metrics.svg)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shizeh/shizeh/output/snake-dark.svg" />
