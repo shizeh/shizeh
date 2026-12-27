@@ -1,8 +1,8 @@
-"""Serpent de shizeh.
+"""La plume de shizeh.
 
-Les contributions GitHub forment le mot SHIZEH, et un serpent vient les manger
-en grandissant. Chaque case du mot prend la couleur d'une vraie journée : les
-jours les plus récents remplissent les lettres, du plus ancien au plus récent.
+Une plume écrit SHIZEH dans une grille de contributions GitHub, puis balaie le
+tout. Chaque case du mot prend la couleur d'une vraie journée : les jours les
+plus récents remplissent les lettres, du plus ancien au plus récent.
 
     python serpent.py           génère dist/ à partir des vraies contributions
     python serpent.py --demo    génère dist/ avec des couleurs inventées
@@ -13,7 +13,7 @@ import os
 import random
 import sys
 import urllib.request
-from collections import deque
+from datetime import date, timedelta
 
 UTILISATEUR = "shizeh"
 MOT = """
@@ -25,18 +25,21 @@ MOT = """
 .....##..##...##...##...##.......##.......##...##
 ######...##...##..####..#######..#######..##...##
 """
+# niveaux : du jour le plus calme au plus actif
 THEMES = {
-    "dark": dict(vide="#161b27", cases=["#5b3a99", "#7d4ccb", "#a66cf0", "#d3aaff"],
-                 corps="#3fae80", tete="#6fe0ae", oeil="#0d1117", langue="#ff6f91"),
-    "light": dict(vide="#ecebf3", cases=["#c9aef0", "#a677e6", "#7f3fd0", "#561f9c"],
-                  corps="#3aa678", tete="#1f8a5f", oeil="#ffffff", langue="#e0456b"),
+    "dark": dict(niveaux=["#196c2e", "#2ea043", "#56d364", "#aff5b4"], vide="#161b22", contour="#21262d",
+                 cadre="#30363d", texte="#8b949e", eclat="#d2ffd9",
+                 plume=("#f0f6fc", "#b1bac4", "#6e7681"), bec="#3fb950"),
+    "light": dict(niveaux=["#6fdd8b", "#2da44e", "#116329", "#04381a"], vide="#ebedf0", contour="#dfe2e6",
+                  cadre="#d0d7de", texte="#59636e", eclat="#1a7f37",
+                  plume=("#57606a", "#32383f", "#d0d7de"), bec="#1a7f37"),
 }
-PAS, MARGE = 16, 24          # taille d'une case, bordure autour de la grille
-SECONDES_PAR_CASE = 0.11     # plus petit = serpent plus rapide
-LECTURE = 2.5                # secondes pour lire le mot avant l'arrivée du serpent
-PAUSE = 1.5                  # secondes de grille vide à la fin
-SEGMENTS = 34                # longueur finale du serpent
 LARGEUR = 53
+PAS = 16                 # taille d'une case, espace compris
+GAUCHE, HAUT = 52, 62    # position de la grille
+ECRITURE = 0.085         # secondes par case : plus petit = plume plus rapide
+LECTURE = 2.6            # secondes pour lire le mot
+BALAYAGE = 2.3           # secondes pour tout effacer
 NIVEAUX = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2,
            "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 
@@ -73,130 +76,113 @@ def lettres(niveaux):
     return {c: max(1, n) for c, n in zip(cases, recents)}
 
 
-def chemin(depart, direction, but, largeur):
-    """Plus court trajet sans demi-tour sur place."""
-    file, vus = deque([(depart, direction, ())]), {(depart, direction)}
-    while file:
-        (x, y), d, trajet = file.popleft()
-        if (x, y) == but:
-            return trajet, d
-        for n in (d, (d[1], d[0]), (-d[1], -d[0])):
-            p = (x + n[0], y + n[1])
-            if -4 <= p[0] <= largeur + 3 and -1 <= p[1] <= 7 and (p, n) not in vus:
-                vus.add((p, n))
-                file.append((p, n, trajet + (p,)))
-
-
-def parcours(jours, largeur):
-    pos, d = (-4, 3), (1, 0)
-    cases, reste = [pos], set(jours)
-    while reste:
-        gauche = min(x for x, _ in reste)
-        but = min(reste, key=lambda c: (abs(c[0] - pos[0]) + abs(c[1] - pos[1])
-                                        + 1.6 * (c[0] - gauche), c))
-        trajet, d = chemin(pos, d, but, largeur)
-        cases += trajet
-        reste -= set(trajet)
-        pos = but
-    trajet, d = chemin(pos, d, (largeur + 3, 3), largeur)
-    return cases + list(trajet)
-
-
 def centre(c):
-    return MARGE + c[0] * PAS + PAS / 2, MARGE + c[1] * PAS + PAS / 2
+    return GAUCHE + c[0] * PAS + PAS / 2, HAUT + c[1] * PAS + PAS / 2
 
 
-def trace(cases):
-    """Points du trajet (x, y, angle, distance), virages arrondis, et distance à chaque case."""
-    r = PAS / 2
-    x, y = centre(cases[0])
-    angle = math.degrees(math.atan2(cases[1][1] - cases[0][1], cases[1][0] - cases[0][0]))
-    points, dist, total = [(x, y, angle, 0)], [0], 0
-    for a, b, c in zip(cases, cases[1:], cases[2:]):
-        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
-        x, y = centre(b)
-        if u == v:
-            total += PAS
-            dist.append(total)
-            continue
-        arc = math.pi * r / 2
-        debut = total + PAS - r
-        dist.append(debut + arc / 2)
-        sens = u[0] * v[1] - u[1] * v[0]
-        ox, oy = x + (v[0] - u[0]) * r, y + (v[1] - u[1]) * r
-        for k in range(5):
-            f = math.pi / 2 * k / 4
-            points.append((ox - v[0] * r * math.cos(f) + u[0] * r * math.sin(f),
-                           oy - v[1] * r * math.cos(f) + u[1] * r * math.sin(f),
-                           angle + sens * 90 * k / 4, debut + arc * k / 4))
-        angle += sens * 90
-        total += PAS - 2 * r + arc
-    x, y = centre(cases[-1])
-    points.append((x, y, angle, total + PAS))
-    return points, dist, total + PAS
+def par_lettre(jours):
+    groupes, precedent = [], None
+    for c in sorted(jours):
+        if precedent is None or c[0] - precedent > 1:
+            groupes.append([])
+        groupes[-1].append(c)
+        precedent = c[0]
+    return groupes
+
+
+def grille(t, w, h):
+    """Le calendrier vide : cadre, mois, jours, légende."""
+    cases = "".join(f'<use href="#v" x="{x:g}" y="{y:g}"/>'
+                    for x, y in (centre((i, j)) for i in range(LARGEUR) for j in range(7)))
+    textes = [f'<text x="{GAUCHE - 10}" y="{HAUT + j * PAS + 12}" text-anchor="end">{n}</text>'
+              for j, n in ((1, "Mon"), (3, "Wed"), (5, "Fri"))]
+    dimanche = date.today() - timedelta(days=(date.today().weekday() + 1) % 7)
+    mois, dernier = None, -9
+    for i in range(LARGEUR):
+        d = dimanche - timedelta(weeks=LARGEUR - 1 - i)
+        if d.month != mois:
+            if mois is not None and i - dernier > 2 and i < LARGEUR - 1:
+                nom = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[d.month - 1]
+                textes.append(f'<text x="{GAUCHE + i * PAS + 2}" y="{HAUT - 8}">{nom}</text>')
+                dernier = i
+            mois = d.month
+    bas, droite = HAUT + 7 * PAS + 24, GAUCHE + LARGEUR * PAS - 2
+    legende = "".join(
+        f'<rect x="{droite - 118 + k * 16}" y="{bas - 10}" width="12" height="12" rx="2.5" fill="{c}"/>'
+        for k, c in enumerate([t["vide"]] + t["niveaux"]))
+    textes += [f'<text x="{droite - 125}" y="{bas}" text-anchor="end">Less</text>',
+               f'<text x="{droite}" y="{bas}" text-anchor="end">More</text>']
+    return (f'<rect x="1" y="26" width="{w - 2}" height="{h - 27}" rx="6" fill="none" stroke="{t["cadre"]}"/>'
+            f'{cases}<g class="x">{"".join(textes)}</g>{legende}')
 
 
 def dessin(jours, t):
-    w, h = 2 * MARGE + LARGEUR * PAS, 2 * MARGE + 7 * PAS
-    cases = parcours(jours, LARGEUR)
-    points, dist, longueur = trace(cases)
-    vitesse = PAS / SECONDES_PAR_CASE
-    marche = longueur / vitesse
-    ecart = PAS * 0.3 / vitesse
-    duree = LECTURE + marche + SEGMENTS * ecart + PAUSE
-    arrivee = {}
-    for c, s in zip(cases, dist):
-        arrivee.setdefault(c, LECTURE + s / vitesse)
-
-    css, fond, mot = [], [], []
-    for x in range(LARGEUR):
+    random.seed(11)
+    w, h = GAUCHE + LARGEUR * PAS + 18, HAUT + 7 * PAS + 40
+    temps, etapes, ecrites = 0.9, [], []
+    # 1. la plume écrit le nom, lettre par lettre
+    for g in par_lettre(jours):
         for y in range(7):
-            cx, cy = centre((x, y))
-            fond.append(f"M{cx - 6:g} {cy - 6:g}h12v12h-12z")
-    for i, (c, n) in enumerate(sorted(jours.items())):
+            for c in sorted((c for c in g if c[1] == y), reverse=bool(y % 2)):
+                ecrites.append((c, temps))
+                etapes.append((temps, *centre(c), 0))
+                temps += ECRITURE
+        etapes.append((temps + .05, etapes[-1][1] + 14, etapes[-1][2] - 26, 8))
+        temps += .32
+    x0, y0 = etapes[0][1:3]
+    # 2. elle se pose à droite, et une vague de lumière traverse le nom
+    droite, milieu = GAUCHE + 50.4 * PAS, HAUT + 5 * PAS
+    vague = temps + .5
+    balai = temps + .4 + LECTURE
+    etapes += [(temps + .4, droite, milieu, 12), (balai - .7, droite, milieu - 4, 9), (balai - .25, droite + 6, milieu + 4, 18)]
+    # 3. elle revient en balayant les cases
+    for k in range(13):
+        etapes.append((balai + BALAYAGE * k / 12, droite - (droite - GAUCHE + 6) * k / 12,
+                       HAUT + (8 if k % 2 else 3.6) * PAS, -34 if k % 2 else -4))
+    duree = balai + BALAYAGE + 1.3
+    pose = f"transform:translate({x0:g}px,{y0:g}px)rotate(0deg)"
+    etapes.append((balai + BALAYAGE + .7, x0, y0, 0))
+
+    def pc(s):
+        return f"{100 * s / duree:.2f}%"
+
+    css = [f".e,.d{{animation:{duree:.2f}s linear infinite}}.x{{font:11px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;fill:{t['texte']}}}",
+           f"@keyframes q{{0%,{pc(.8)}{{{pose}}}"
+           + "".join(f"{pc(a)}{{transform:translate({x:.1f}px,{y:.1f}px)rotate({r}deg)}}" for a, x, y, r in etapes)
+           + f"100%{{{pose}}}}}#q{{animation:q {duree:.2f}s linear infinite}}"]
+    mot, poussiere = [], []
+    for i, (c, a) in enumerate(ecrites):
         x, y = centre(c)
-        p = 100 * (arrivee[c] - 0.06) / duree
-        # les cases reviennent en vague, de gauche à droite, avant la boucle suivante
-        retour = 100 - 100 * (1.1 - c[0] / LARGEUR * 0.7) / duree
-        css.append(f"@keyframes k{i}{{0%,{p:.2f}%{{transform:none}}"
-                   f"{p + 14 / duree:.2f}%,{retour:.2f}%{{transform:scale(0)}}"
-                   f"{retour + 30 / duree:.2f}%,100%{{transform:none}}}}#k{i}{{animation-name:k{i}}}")
-        mot.append(f'<g transform="translate({x:g} {y:g})"><rect id="k{i}" class="c" x="-6" y="-6" '
-                   f'width="12" height="12" rx="2.5" fill="{t["cases"][n - 1]}"/></g>')
-
-    # trajet commun à toute la bête : chaque segment le suit avec un léger retard
-    etapes = "".join(
-        f"{100 * (LECTURE + s / vitesse) / duree:.3f}%{{transform:translate({x:.1f}px,{y:.1f}px) rotate({a:g}deg)}}"
-        for x, y, a, s in points)
-    x0, y0, a0, _ = points[0]
-    x1, y1, a1, _ = points[-1]
-    css.append(f"@keyframes t{{0%{{transform:translate({x0:g}px,{y0:g}px) rotate({a0:g}deg)}}{etapes}"
-               f"100%{{transform:translate({x1:g}px,{y1:g}px) rotate({a1:g}deg)}}}}")
-
-    def suit(forme, i):
-        # le serpent entre petit, puis gagne un segment au fil des cases mangées
-        pousse = max(0, (i - 6) / (SEGMENTS - 6)) * marche * 0.8
-        if pousse:
-            p = 100 * (LECTURE + pousse) / duree
-            css.append(f"@keyframes g{i}{{0%,{p:.2f}%{{opacity:0}}{p + 0.01:.2f}%,100%{{opacity:1}}}}"
-                       f"#g{i}{{animation:g{i} {duree:.2f}s linear {i * ecart:.3f}s infinite both}}")
-            forme = f'<g id="g{i}">{forme}</g>'
-        return f'<g class="s" style="animation-delay:{i * ecart:.3f}s">{forme}</g>'
-
-    corps = "".join(
-        suit(f'<circle r="{6 - 3.4 * (i / SEGMENTS) ** 2:.2f}" fill="{t["corps"]}"/>', i)
-        for i in range(SEGMENTS, 0, -1))
-    tete = (f'<path d="M8 0h5l2.5-1.8M13 0l2.5 1.8" stroke="{t["langue"]}" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
-            f'<ellipse cx="1.5" rx="8" ry="6.8" fill="{t["tete"]}"/>'
-            f'<g fill="{t["oeil"]}"><circle cx="4" cy="-3" r="1.5"/><circle cx="4" cy="3" r="1.5"/></g>')
-    serpent = corps + suit(tete, 0)
+        f = t["niveaux"][jours[c] - 1]
+        v = vague + c[0] / LARGEUR * .9 + c[1] * .025
+        z = balai + BALAYAGE * (droite + 10 - x) / (droite - GAUCHE + 6) + random.random() * .12
+        dx, dy = random.randint(-95, -35), random.randint(-60, 14)
+        css.append(
+            f"@keyframes e{i}{{0%,{pc(a - .03)}{{transform:scale(0)}}{pc(a + .07)}{{transform:scale(1.25);fill:{t['eclat']}}}"
+            f"{pc(a + .35)},{pc(v)}{{transform:none;fill:{f}}}{pc(v + .13)}{{transform:scale(1.15);fill:{t['eclat']}}}"
+            f"{pc(v + .45)},{pc(z)}{{transform:none;opacity:1;fill:{f}}}"
+            f"{pc(z + .3)}{{transform:translate({dx * .6:.0f}px,{dy * .45:.0f}px)rotate({random.randint(-120, 120)}deg)scale(.5);opacity:.8}}"
+            f"{pc(z + .85)},99.9%{{transform:translate({dx}px,{dy}px)rotate({random.randint(-260, 260)}deg)scale(.1);opacity:0}}"
+            f"100%{{transform:scale(0);opacity:1}}}}#e{i}{{animation-name:e{i}}}")
+        mot.append(f'<g transform="translate({x:g} {y:g})"><rect id="e{i}" class="e" x="-6" y="-6" width="12" height="12" rx="2.5" fill="{f}"/></g>')
+        if i % 2 == 0:
+            css.append(f"@keyframes d{i}{{0%,{pc(z)}{{transform:none;opacity:0}}{pc(z + .08)}{{opacity:.9}}"
+                       f"{pc(z + 1.05)},100%{{transform:translate({random.randint(-120, -30)}px,{random.randint(-75, 25)}px);opacity:0}}}}#d{i}{{animation-name:d{i}}}")
+            poussiere.append(f'<g transform="translate({x + random.randint(-5, 5):g} {y + random.randint(-5, 5):g})">'
+                             f'<rect id="d{i}" class="d" width="3" height="3" rx=".8" fill="{f}"/></g>')
+    clair, ombre, nervure = t["plume"]
+    plume = (f'<path d="M4 -8C10 -24 18 -36 31 -50" stroke="{ombre}" stroke-width="2.2" fill="none"/>'
+             f'<path d="M0 0l3.2-9 3 1.4z" fill="{t["bec"]}"/>'
+             f'<path d="M9 -19C4 -34 14 -56 40 -66C42 -46 32 -26 12 -20z" fill="{clair}"/>'
+             f'<path d="M12 -20C20 -36 27 -48 40 -66C42 -46 32 -26 12 -20z" fill="{ombre}"/>'
+             f'<path d="M8 -15C15 -32 25 -47 39 -64M14 -29l-5-5M20 -39l-4-7M19 -37l9-1M25 -46l8-2" stroke="{nervure}" fill="none"/>')
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">
-<title>Un serpent mange les contributions GitHub de {UTILISATEUR}, qui forment le mot SHIZEH</title>
-<style>.c{{animation:{duree:.2f}s ease-out infinite}}.s{{animation:t {duree:.2f}s linear infinite both}}
-{"".join(css)}</style>
-<path fill="{t["vide"]}" stroke="{t["vide"]}" stroke-linejoin="round" d="{"".join(fond)}"/>
-{"".join(mot)}
-{serpent}
+<title>Une plume écrit SHIZEH dans la grille de contributions GitHub de {UTILISATEUR}</title>
+<style>{"".join(css)}</style>
+<defs><rect id="v" x="-5.5" y="-5.5" width="11" height="11" rx="2.5" fill="{t["vide"]}" stroke="{t["contour"]}"/></defs>
+{grille(t, w, h)}
+{"".join(mot + poussiere)}
+<g id="q">{plume}</g>
 </svg>
 """
 
