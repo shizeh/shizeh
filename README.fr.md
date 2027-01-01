@@ -27,9 +27,22 @@ Du même auteur :
 - [**Ninepetal**](https://shizeh.com/fr/jeux/) : trois jeux zen, Sudoku, Mahjong et Puzzle.
 - [**Sous les cerisiers d’Istanbul**](https://shizeh.com/fr/livres/sous-les-cerisiers-d-istanbul/) : le roman.
 
-### Outils
+### Langages et outils
 
-Rust, Tauri, TypeScript, React et Typst pour Trame. Encore Rust pour CoverDock. JavaScript, Node.js et discord.js pour les bots. Lua pour Roblox.
+<p>
+<a href="https://rust-lang.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/rust-dark.svg" /><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/rust-light.svg" height="40" alt="Rust" title="Rust" /></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://tauri.app"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/tauri.svg" height="40" alt="Tauri" title="Tauri" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://www.typescriptlang.org"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/typescript.svg" height="40" alt="TypeScript" title="TypeScript" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://developer.mozilla.org/docs/Web/JavaScript"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/javascript.svg" height="40" alt="JavaScript" title="JavaScript" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://react.dev"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/react.svg" height="40" alt="React" title="React" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://nodejs.org"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/nodejs.svg" height="40" alt="Node.js" title="Node.js" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://discord.js.org"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/discordjs.svg" height="40" alt="discord.js" title="discord.js" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://www.python.org"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/python.svg" height="40" alt="Python" title="Python" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://www.lua.org"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/lua.svg" height="40" alt="Lua" title="Lua" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://typst.app"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/typst.svg" height="40" alt="Typst" title="Typst" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://git-scm.com"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/git.svg" height="40" alt="Git" title="Git" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://code.visualstudio.com"><img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/icons/vscode.svg" height="40" alt="VS Code" title="VS Code" /></a>
+</p>
 
 ### Contributions
 
