@@ -12,7 +12,7 @@ Je suis Baptiste Shizeh (shizeh), développeur français autodidacte. Je crée d
 
 - 📖 En ce moment : Trame, une application Windows pour écrire un livre et le mettre en page pour l'impression.
 - 🤖 Bots et outils pour Discord, tutoriels pour débutants.
-- 🌍 Basé en France · je réponds en français et en anglais.
+- 🌍 Basé en France · je réponds en français et en anglais. 
 
 ## Outils
 
