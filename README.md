@@ -9,31 +9,37 @@
 
 I’m **Baptiste Shizeh**, a self-taught developer and novelist from France.
 
-[**Trame**](https://trame.shizeh.com) is that software: you write on real book pages and get a print-ready PDF. It’s free, works offline, and runs on Windows, Mac, Linux and Android. I also make quiet little games and tools for Discord.
+[**Trame**](https://trame.shizeh.com) is that software: you write on real book pages and get a print-ready PDF. It’s free, works offline, and runs on Windows, Mac, Linux and Android.
 
-### Contents
+<p>
+<a href="https://trame.shizeh.com">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/trame-en-dark.svg" />
+  <img src="https://raw.githubusercontent.com/shizeh/shizeh/main/assets/trame-en-light.svg" width="100%" alt="Trame: writing directly on the pages of a book" />
+</picture>
+</a>
+</p>
 
-<pre>
-<a href="https://trame.shizeh.com">Trame</a> ··············· write a book, lay it out, print it ························ 2026
-<a href="https://shizeh.com/en/jeux/">Ninepetal</a> ··········· three zen games, free and ad-free ························· 2026
-<a href="https://github.com/shizeh/switch-presence">Switch Presence</a> ····· your Nintendo Switch game on Discord ······················ 2026
-<a href="https://github.com/shizeh/discord-widgets">Discord Widgets</a> ····· a beginner’s guide to custom widgets ······················ 2026
-<a href="https://shizeh.com/en/livres/sous-les-cerisiers-d-istanbul/">The novel</a> ··········· Sous les cerisiers d’Istanbul ····························· 2024
-</pre>
+Also by me:
 
-### Set in
+- [**CoverDock**](https://github.com/shizeh/CoverDock): your Apple Music playlists, right on the Windows taskbar.
+- [**Let Go: Profile Blocker**](https://chromewebstore.google.com/detail/let-go-profile-blocker/ipigagebjldpnlfjdbaldklhhimomofl): a Chrome extension to stop checking the X, Instagram and TikTok profiles that steal your peace.
+- [**Ninepetal**](https://shizeh.com/en/jeux/): three zen games, Sudoku, Mahjong and Puzzle.
+- [**Sous les cerisiers d’Istanbul**](https://shizeh.com/en/livres/sous-les-cerisiers-d-istanbul/): the novel.
 
-Rust, Tauri, TypeScript, React and Typst for Trame. JavaScript, Node.js and discord.js for bots. Lua for Roblox.
+### Tools
 
-### Written in commits
+Rust, Tauri, TypeScript, React and Typst for Trame. Rust again for CoverDock. JavaScript, Node.js and discord.js for bots. Lua for Roblox.
+
+### Contributions
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shizeh/shizeh/output/snake-dark.svg" />
-  <img src="https://raw.githubusercontent.com/shizeh/shizeh/output/snake-light.svg" width="100%" alt="A quill writes SHIZEH in my GitHub contribution graph, then sweeps it away" />
+  <img src="https://raw.githubusercontent.com/shizeh/shizeh/output/snake-light.svg" width="100%" alt="SHIZEH spelled out in a GitHub contribution board" />
 </picture>
 </p>
 
-Every square takes the colour of a real day of mine. Redrawn every eight hours by <a href="serpent.py">one Python file</a>, no dependencies.
+Too neat to be true? It’s drawn by <a href="serpent.py">one Python file</a>.
 
 [baptiste@shizeh.com](mailto:baptiste@shizeh.com) · [shizeh.com](https://shizeh.com/en/) · [LinkedIn](https://fr.linkedin.com/in/shizeh) · [Instagram](https://instagram.com/baptisteshizeh)
