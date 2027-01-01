@@ -53,6 +53,4 @@ Also by me:
 </picture>
 </p>
 
-Too neat to be true? It’s drawn by <a href="serpent.py">one Python file</a>.
-
 [baptiste@shizeh.com](mailto:baptiste@shizeh.com) · [shizeh.com](https://shizeh.com/en/) · [LinkedIn](https://fr.linkedin.com/in/shizeh) · [Instagram](https://instagram.com/baptisteshizeh)
